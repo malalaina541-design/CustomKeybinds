@@ -340,7 +340,6 @@ void keyUp(cocos2d::enumKeyCodes key, double timestamp) {
         allowKeyDownThrough = false;
     }
 }
-}
 void keyUp(cocos2d::enumKeyCodes key, double timestamp) {
     if (key == enumKeyCodes::KEY_Escape || allowKeyDownThrough) {
         UILayer::keyUp(key, timestamp);
