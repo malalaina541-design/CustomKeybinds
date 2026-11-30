@@ -278,15 +278,14 @@ struct $modify(EditorUI) {
 
     // popups are frequently in use, and we don't want keybinds to interfere with them
     bool isTopLevel() {
-        if (CCIMEDispatcher::sharedDispatcher()->hasDelegate()) return false;
+    if (!CCIMEDispatcher::sharedDispatcher()->hasDelegate()) return false;
 
-        if (auto handler = static_cast<CCKeyboardHandler*>(CCKeyboardDispatcher::get()->m_pDelegates->lastObject())) {
-            // fix the pointer for comparison
-            return static_cast<CCKeyboardDelegate*>(this) == handler->m_pDelegate;
-        }
-
-        return true;
+    if (auto scene = CCScene::get()) {
+        if (scene->getChildByType<FLAlertLayer>(0) != nullptr) return false;
     }
+
+    return true;
+}
 
     void defineKeybind(std::string id, CopyableFunction<bool(bool, bool, double)> callback) {
         this->addEventListener(
