@@ -227,19 +227,22 @@ struct $modify(UILayer) {
 
             // do not do anything in the editor
             if (!PlayLayer::get()) return;
-            
             this->defineKeybind("place-checkpoint", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused()) {
+                if (repeat || !down || this->isPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_Z, down, timestamp);
+                if (PlayLayer::get()->m_isPracticeMode) {
+                    this->onCheck(nullptr);
+                }
                 return ListenerResult::Stop;
             });
             this->defineKeybind("delete-checkpoint", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused()) {
+                if (repeat || !down || this->isPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_X, down, timestamp);
+                if (PlayLayer::get()->m_isPracticeMode) {
+                    this->onDeleteCheck(nullptr);
+                }
                 return ListenerResult::Stop;
             });
             this->defineKeybind("pause-level", [this](bool down, bool repeat, double timestamp) {
@@ -250,17 +253,17 @@ struct $modify(UILayer) {
                 return ListenerResult::Propagate;
             });
             this->defineKeybind("restart-level", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused() || !this->isCurrentPlayLayer()) {
+                if (repeat || !down || this->isPaused() || !this->isCurrentPlayLayer()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_R, down, false, false, false, false, timestamp);
+                PlayLayer::get()->resetLevel();
                 return ListenerResult::Stop;
             });
             this->defineKeybind("full-restart-level", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused() || !this->isCurrentPlayLayer()) {
+                if (repeat || !down || this->isPaused() || !this->isCurrentPlayLayer()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_R, down, false, true, false, false, timestamp);
+                PlayLayer::get()->fullReset();
                 return ListenerResult::Stop;
             });
             this->defineKeybind("move-left-p1", [this](bool down, bool repeat, double timestamp) {
